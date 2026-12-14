@@ -45,7 +45,8 @@ This session built the first working version of **Kotoba Cards**, a macOS deskto
 
 ### Japanese text processing
 
-- Hiragana generation runs locally with Kuroshiro + Kuromoji.
+- Hiragana generation runs locally with Kuroshiro + Kuromoji, normalizes common variant kanji, and converts katakana to hiragana.
+- Rare kanji and names not covered by the local dictionary fall back to the configured translation model.
 - Readings are editable.
 - Stale-reading detection after Japanese edits.
 - Proofread changes mark reading/translation as out of date until regenerated.
@@ -55,7 +56,7 @@ This session built the first working version of **Kotoba Cards**, a macOS deskto
 - OpenAI-compatible chat-completions integration.
 - Default endpoint and model:
   - `https://alibazz.tailf4ff3b.ts.net/v1`
-  - `qwen2.5-7b-instruct`
+  - `hermes-3.6-35b-a3b-japanese`
 - Improved translation prompt for natural, idiomatic English rather than literal output.
 - Previous/next sentence context is sent to resolve ambiguous subjects and tone.
 - Configurable temperature (`0.2` by default).
@@ -105,7 +106,7 @@ This session built the first working version of **Kotoba Cards**, a macOS deskto
 - Transcription endpoint: `https://alibazz.tailf4ff3b.ts.net/v1/audio/transcriptions`
 - Transcription model: `kotoba-tech/kotoba-whisper-v2.0-faster`
 - Translation endpoint: `https://alibazz.tailf4ff3b.ts.net/v1`
-- Translation model: `qwen2.5-7b-instruct`
+- Translation model: `hermes-3.6-35b-a3b-japanese`
 - AnkiConnect endpoint: `http://127.0.0.1:8765`
 - Deck: `Netflix Japanese`
 - Note type: `Netflix Japanese`

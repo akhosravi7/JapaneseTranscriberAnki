@@ -73,4 +73,24 @@ describe('proofreadJapanese', () => {
       })
     ).rejects.toMatchObject({ code: 'PROOFREADING_FAILED' })
   })
+
+  it('recovers JSON containing unescaped quotes in change reasons', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        chatResponse(
+          '{\n  "corrected": "ぶん殴ってやる。",\n  "changes": [\n    { "before": "分殴って", "after": "ぶん殴って", "reason": "kanji for "to beat" was chosen by sound" }\n  ]\n}'
+        )
+      )
+    )
+
+    const result = await proofreadJapanese({
+      endpoint: 'https://example.test/v1',
+      model: 'hermes-japanese',
+      text: '分殴ってやる。'
+    })
+
+    expect(result.corrected).toBe('ぶん殴ってやる。')
+    expect(result.changes[0]?.reason).toContain('kanji for "to beat" was chosen by sound')
+  })
 })

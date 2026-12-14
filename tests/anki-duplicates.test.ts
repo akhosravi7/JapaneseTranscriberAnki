@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { findDuplicates } from '../src/main/services/anki'
-import type { AnkiSettings } from '@shared/types'
+import { buildFields, findDuplicates } from '../src/main/services/anki'
+import type { AnkiSettings, CardPayload } from '@shared/types'
 
 const settings: AnkiSettings = {
   endpoint: 'http://127.0.0.1:8765',
@@ -85,5 +85,25 @@ describe('findDuplicates', () => {
     )
 
     await expect(findDuplicates(settings, 'こんにちは。')).resolves.toEqual([])
+  })
+})
+
+describe('buildFields', () => {
+  it('appends the tutor breakdown to the translation field on a new line', () => {
+    const card: CardPayload = {
+      id: 'sentence-1',
+      startSec: 0,
+      endSec: 2,
+      japanese: '行くしかないだろ。',
+      reading: 'いくしかないだろ。',
+      translation: "We've got no choice but to go.",
+      notes: 'Sentence\n• 行く (いく) — to go'
+    }
+
+    const fields = buildFields(settings, card, 'clip.mp3')
+
+    expect(fields.Translation).toBe(
+      'We&#39;ve got no choice but to go.<br>Sentence<br>• 行く (いく) — to go'
+    )
   })
 })

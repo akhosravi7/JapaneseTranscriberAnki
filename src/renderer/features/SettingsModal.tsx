@@ -42,7 +42,8 @@ export default function SettingsModal({ settings, onClose, onSaved }: Props): Re
   const [transcription, setTranscription] = useState({
     endpoint: settings.transcription.endpoint,
     model: settings.transcription.model,
-    language: settings.transcription.language
+    language: settings.transcription.language,
+    prompt: settings.transcription.prompt
   })
   const [translation, setTranslation] = useState({
     endpoint: settings.translation.endpoint,
@@ -97,6 +98,7 @@ export default function SettingsModal({ settings, onClose, onSaved }: Props): Re
         endpoint: transcription.endpoint,
         model: transcription.model,
         language: transcription.language,
+        prompt: transcription.prompt,
         ...(clearTranscriptionKey
           ? { apiKey: null }
           : transcriptionKey.trim()
@@ -267,6 +269,20 @@ export default function SettingsModal({ settings, onClose, onSaved }: Props): Re
                   value={transcription.language}
                   onChange={(event) =>
                     setTranscription((previous) => ({ ...previous, language: event.target.value }))
+                  }
+                />
+              </label>
+              <label className="field span-2">
+                <span className="field-label">
+                  Prompt
+                  <em className="field-hint">optional · names, terms, or phrases to bias transcription</em>
+                </span>
+                <textarea
+                  value={transcription.prompt}
+                  rows={3}
+                  placeholder="Example: 鬼滅の刃、炭治郎、禰豆子、呼吸"
+                  onChange={(event) =>
+                    setTranscription((previous) => ({ ...previous, prompt: event.target.value }))
                   }
                 />
               </label>

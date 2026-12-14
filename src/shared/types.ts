@@ -57,6 +57,7 @@ export interface CardSegment {
   translation: string
   translationSource?: string
   notes: string
+  breakdown?: TranslationBreakdown
   status: SegmentStatus
   error?: string
   noteId?: number
@@ -84,6 +85,7 @@ export interface TranscriptionSettings {
   endpoint: string
   model: string
   language: string
+  prompt: string
   apiKeySet: boolean
 }
 
@@ -118,6 +120,7 @@ export interface SettingsPatch {
     endpoint?: string
     model?: string
     language?: string
+    prompt?: string
     apiKey?: string | null
   }
   translation?: {
@@ -149,6 +152,32 @@ export interface TranslationRequest {
 export interface TranslationResult {
   translation: string
   notes: string
+  warning?: string
+}
+
+export interface TranslationBreakdownRequest {
+  text: string
+  translation?: string
+  context?: TextContext
+}
+
+export interface BreakdownItem {
+  term: string
+  reading?: string
+  meaning: string
+}
+
+export interface TranslationBreakdown {
+  chunks: BreakdownItem[]
+  grammar: BreakdownItem[]
+  vocabulary: BreakdownItem[]
+  nuance: string
+  translationChoice: string
+}
+
+export interface TranslationBreakdownResult {
+  breakdown: string
+  sections?: TranslationBreakdown
   warning?: string
 }
 

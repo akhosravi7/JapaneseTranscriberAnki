@@ -150,13 +150,16 @@ export async function findDuplicates(
   return duplicates
 }
 
-function buildFields(settings: AnkiSettings, card: CardPayload, audioFilename: string): Record<string, string> {
+export function buildFields(settings: AnkiSettings, card: CardPayload, audioFilename: string): Record<string, string> {
   const mapping = settings.fields
+  const translationWithBreakdown = card.notes.trim()
+    ? `${card.translation.trim()}\n${card.notes.trim()}`
+    : card.translation
   return {
     [mapping.sentence]: toAnkiField(card.japanese),
     [mapping.audio]: `[sound:${audioFilename}]`,
     [mapping.reading]: toAnkiField(card.reading),
-    [mapping.translation]: toAnkiField(card.translation),
+    [mapping.translation]: toAnkiField(translationWithBreakdown),
     ...(mapping.notes ? { [mapping.notes]: toAnkiField(card.notes) } : {})
   }
 }

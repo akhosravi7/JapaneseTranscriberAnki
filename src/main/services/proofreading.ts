@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { AppError } from '@shared/errors'
 import type { ProofreadResult, TextContext } from '@shared/types'
 import { chatCompletionsUrl } from '@shared/urls'
+import { parseLooseJsonObject } from '@shared/json'
 
 export interface ProofreadOptions {
   endpoint: string
@@ -69,23 +70,10 @@ function userContent(text: string, context?: TextContext): string {
 }
 
 function parseContent(content: string): ProofreadResult {
-  const withoutFences = content.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim()
-  const start = withoutFences.indexOf('{')
-  const end = withoutFences.lastIndexOf('}')
-
-  if (start < 0 || end <= start) {
+  const candidate = parseLooseJsonObject(content)
+  if (candidate === undefined) {
     throw new AppError('PROOFREADING_FAILED', 'The proofreading service did not return valid JSON.', {
       detail: content.slice(0, 800),
-      retryable: true
-    })
-  }
-
-  let candidate: unknown
-  try {
-    candidate = JSON.parse(withoutFences.slice(start, end + 1))
-  } catch (error) {
-    throw new AppError('PROOFREADING_FAILED', 'The proofreading service returned malformed JSON.', {
-      detail: error instanceof Error ? error.message : undefined,
       retryable: true
     })
   }

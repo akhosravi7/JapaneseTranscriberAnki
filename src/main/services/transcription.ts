@@ -9,6 +9,7 @@ export interface TranscribeOptions {
   endpoint: string
   model: string
   language: string
+  prompt?: string
   apiKey?: string
   filePath: string
   fileName: string
@@ -45,6 +46,9 @@ async function requestOnce(options: TranscribeOptions, url: string): Promise<Tra
   form.append('model', options.model)
   form.append('language', options.language || 'ja')
   form.append('response_format', 'verbose_json')
+  if (options.prompt?.trim()) {
+    form.append('prompt', options.prompt.trim())
+  }
 
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (options.apiKey) headers.Authorization = `Bearer ${options.apiKey}`

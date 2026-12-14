@@ -6,7 +6,7 @@ import { AUDIO_EXTENSIONS, type SettingsPatch } from '@shared/types'
 import type { SettingsStore } from './settings-store'
 import type { SessionStore } from './session-store'
 import { transcribeAudio } from './services/transcription'
-import { translateText } from './services/translation'
+import { generateBreakdown, translateText } from './services/translation'
 import { proofreadJapanese } from './services/proofreading'
 import { generateReading } from './services/reading'
 import { createSentenceClip } from './services/audio'
@@ -49,6 +49,7 @@ const settingsPatchSchema = z.object({
       endpoint: z.string().max(2000).optional(),
       model: z.string().max(500).optional(),
       language: z.string().max(50).optional(),
+      prompt: z.string().max(4000).optional(),
       apiKey: z.string().max(8000).nullable().optional()
     })
     .optional(),
@@ -187,6 +188,7 @@ export function registerIpc({ sessions, settings }: Dependencies): void {
       endpoint: current.transcription.endpoint,
       model: current.transcription.model,
       language: current.transcription.language,
+      prompt: current.transcription.prompt,
       apiKey: settings.getApiKey('transcription'),
       filePath: record.audioPath,
       fileName: record.fileName,
@@ -195,7 +197,12 @@ export function registerIpc({ sessions, settings }: Dependencies): void {
   })
 
   registerHandler(IPC.generateReading, async (text: string) => {
-    return generateReading(z.string().min(1).max(10000).parse(text))
+    const current = settings.get()
+    return generateReading(z.string().min(1).max(10000).parse(text), {
+      endpoint: current.translation.endpoint,
+      model: current.translation.model,
+      apiKey: settings.getApiKey('translation')
+    })
   })
 
   registerHandler(IPC.translate, async (request: unknown) => {
@@ -213,6 +220,27 @@ export function registerIpc({ sessions, settings }: Dependencies): void {
       apiKey: settings.getApiKey('translation'),
       text: parsed.text,
       includeNotes: parsed.includeNotes,
+      context: parsed.context,
+      temperature: current.translation.temperature,
+      customInstructions: current.translation.customInstructions
+    })
+  })
+
+  registerHandler(IPC.generateBreakdown, async (request: unknown) => {
+    const parsed = z
+      .object({
+        text: z.string().min(1).max(10000),
+        translation: z.string().max(20000).optional(),
+        context: textContextSchema
+      })
+      .parse(request)
+    const current = settings.get()
+    return generateBreakdown({
+      endpoint: current.translation.endpoint,
+      model: current.translation.model,
+      apiKey: settings.getApiKey('translation'),
+      text: parsed.text,
+      translation: parsed.translation,
       context: parsed.context,
       temperature: current.translation.temperature,
       customInstructions: current.translation.customInstructions

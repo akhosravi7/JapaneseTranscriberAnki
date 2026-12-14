@@ -15,6 +15,8 @@ import type {
   SettingsPatch,
   TestTranslationResult,
   TranscriptionResult,
+  TranslationBreakdownRequest,
+  TranslationBreakdownResult,
   TranslationRequest,
   TranslationResult
 } from './types'
@@ -33,6 +35,7 @@ export const IPC = {
   transcribe: 'app:transcribe',
   generateReading: 'app:generateReading',
   translate: 'app:translate',
+  generateBreakdown: 'app:generateBreakdown',
   proofreadJapanese: 'app:proofreadJapanese',
   checkDuplicates: 'app:checkDuplicates',
   addToAnki: 'app:addToAnki',
@@ -56,6 +59,7 @@ export interface DesktopApi {
   transcribe(sessionId: string): Promise<TranscriptionResult>
   generateReading(text: string): Promise<ReadingResult>
   translate(request: TranslationRequest): Promise<TranslationResult>
+  generateBreakdown(request: TranslationBreakdownRequest): Promise<TranslationBreakdownResult>
   proofreadJapanese(request: ProofreadRequest): Promise<ProofreadResult>
   checkDuplicates(request: DuplicateCheckRequest): Promise<DuplicateCheckResult>
   addToAnki(request: AddCardRequest): Promise<AddCardResult>

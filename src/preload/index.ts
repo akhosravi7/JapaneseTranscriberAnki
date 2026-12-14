@@ -20,6 +20,7 @@ const api: DesktopApi = {
   transcribe: (sessionId) => invoke(IPC.transcribe, sessionId),
   generateReading: (text) => invoke(IPC.generateReading, text),
   translate: (request) => invoke(IPC.translate, request),
+  generateBreakdown: (request) => invoke(IPC.generateBreakdown, request),
   proofreadJapanese: (request) => invoke(IPC.proofreadJapanese, request),
   checkDuplicates: (request) => invoke(IPC.checkDuplicates, request),
   addToAnki: (request) => invoke(IPC.addToAnki, request),

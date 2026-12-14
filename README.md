@@ -9,7 +9,7 @@ A local-first macOS desktop app that turns Japanese audio recordings into Anki f
 - Transcribe through the existing OpenAI-compatible Whisper endpoint (`kotoba-tech/kotoba-whisper-v2.0-faster`).
 - Split the transcript into reviewable sentences using punctuation and pause timing.
 - Edit every sentence. The original transcription is kept separately and can be restored explicitly.
-- Generate hiragana locally with Kuroshiro + Kuromoji.
+- Generate hiragana locally with Kuroshiro + Kuromoji, with an LLM fallback for rare kanji and names that the local dictionary does not cover.
 - Generate an editable natural English translation with any OpenAI-compatible chat endpoint.
 - Use neighboring sentences as context for translation, with configurable temperature and custom translation instructions.
 - Proofread the Japanese transcription with an LLM. Corrections are shown as suggestions and only applied when you approve them; the original transcription is never overwritten.
@@ -61,7 +61,7 @@ The default translation endpoint is the same Tailscale host:
 https://alibazz.tailf4ff3b.ts.net/v1
 ```
 
-The default model is `qwen2.5-7b-instruct`. Both can be changed in **Settings → Translation**. The endpoint is OpenAI-compatible, so OpenAI, Ollama, vLLM, LM Studio, or another compatible server also works. Add an API key when required and use **Test saved translation** to verify.
+The default model is `hermes-3.6-35b-a3b-japanese`. Both can be changed in **Settings → Translation**. The endpoint is OpenAI-compatible, so OpenAI, Ollama, vLLM, LM Studio, or another compatible server also works. Add an API key when required and use **Test saved translation** to verify.
 
 Translation sends the previous and next sentence as context, uses a low default temperature (`0.2`), and supports **Custom translation instructions** in Settings. For example: “Use natural conversational American English” or “Keep Japanese honorifics in romaji.” A larger instruct model will generally produce better translations than a 7B model.
 
@@ -76,6 +76,8 @@ https://alibazz.tailf4ff3b.ts.net/v1/audio/transcriptions
 ```
 
 It can be changed in **Settings → Transcription**. Bearer-token authentication is optional.
+
+Transcription also supports an optional **Prompt** with names, terms, or phrases that the audio is likely to contain. Whisper uses it as an initial prompt to bias spelling and vocabulary.
 
 ## Workflow
 

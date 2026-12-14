@@ -86,7 +86,6 @@ export default function ReviewWorkspace({
       ? segments[selectedIndex + 1]?.japanese
       : undefined
 
-  const showNotes = Boolean(settings.anki.fields.notes)
   const readyCount = segments.filter(
     (segment) => segment.reading.trim() && segment.translation.trim()
   ).length
@@ -210,7 +209,6 @@ export default function ReviewWorkspace({
           <div className="review-columns">
             <SentenceEditor
               segment={selected}
-              showNotes={showNotes}
               generating={selected.status === 'generating'}
               adding={addingId === selected.id}
               previousText={previousText}
@@ -220,7 +218,7 @@ export default function ReviewWorkspace({
               onAdd={(segment) => void handleAdd(segment, false)}
             />
             <div className="preview-column">
-              <CardPreview segment={selected} mediaUrl={audio.mediaUrl} showNotes={showNotes} />
+              <CardPreview segment={selected} mediaUrl={audio.mediaUrl} />
             </div>
           </div>
         </section>

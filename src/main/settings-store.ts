@@ -34,11 +34,12 @@ export const DEFAULT_STORED_SETTINGS: StoredSettings = {
   transcription: {
     endpoint: 'https://alibazz.tailf4ff3b.ts.net/v1/audio/transcriptions',
     model: 'kotoba-tech/kotoba-whisper-v2.0-faster',
-    language: 'ja'
+    language: 'ja',
+    prompt: ''
   },
   translation: {
     endpoint: 'https://alibazz.tailf4ff3b.ts.net/v1',
-    model: 'qwen2.5-7b-instruct',
+    model: 'hermes-3.6-35b-a3b-japanese',
     temperature: 0.2,
     customInstructions: ''
   },
@@ -117,10 +118,11 @@ export class SettingsStore {
 
   save(patch: SettingsPatch): AppSettings {
     if (patch.transcription) {
-      const { endpoint, model, language, apiKey } = patch.transcription
+      const { endpoint, model, language, prompt, apiKey } = patch.transcription
       if (endpoint !== undefined) this.stored.transcription.endpoint = endpoint.trim()
       if (model !== undefined) this.stored.transcription.model = model.trim()
       if (language !== undefined) this.stored.transcription.language = language.trim() || 'ja'
+      if (prompt !== undefined) this.stored.transcription.prompt = prompt.slice(0, 4000)
       this.secrets.set('transcription', apiKey)
     }
 

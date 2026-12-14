@@ -4,10 +4,9 @@ import AudioPlayer from '../components/AudioPlayer'
 interface Props {
   segment: CardSegment
   mediaUrl: string
-  showNotes: boolean
 }
 
-export default function CardPreview({ segment, mediaUrl, showNotes }: Props): React.JSX.Element {
+export default function CardPreview({ segment, mediaUrl }: Props): React.JSX.Element {
   const scaffold = segment.reading ? '' : 'Preview appears here as you generate content.'
 
   return (
@@ -33,7 +32,7 @@ export default function CardPreview({ segment, mediaUrl, showNotes }: Props): Re
         <p className={`card-translation ${segment.translation ? '' : 'placeholder'}`}>
           {segment.translation.trim() || 'English translation'}
         </p>
-        {showNotes && segment.notes.trim() ? <p className="card-notes">{segment.notes}</p> : null}
+        {segment.notes.trim() ? <p className="card-notes">{segment.notes}</p> : null}
       </div>
     </div>
   )

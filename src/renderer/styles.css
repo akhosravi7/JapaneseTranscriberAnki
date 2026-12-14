@@ -1228,6 +1228,81 @@ button:disabled {
   white-space: pre-wrap;
 }
 
+/* Translation tutor breakdown */
+
+.breakdown-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+}
+
+.breakdown-section + .breakdown-section {
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.breakdown-section h4 {
+  margin: 0 0 6px;
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.breakdown-section p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.breakdown-section ul {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breakdown-section li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.breakdown-term {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-family: 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  font-weight: 620;
+}
+
+.breakdown-term em {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.breakdown-meaning {
+  color: var(--muted);
+}
+
+.breakdown-meaning::before {
+  content: '— ';
+  color: var(--faint);
+}
+
 /* Audio */
 
 .audio-player {

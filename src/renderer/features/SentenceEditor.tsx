@@ -1,11 +1,37 @@
 import { useEffect, useState } from 'react'
-import type { CardSegment, ProofreadResult } from '@shared/types'
+import type { BreakdownItem, CardSegment, ProofreadResult } from '@shared/types'
 import { formatSeconds } from '@shared/urls'
 import { CheckIcon, RefreshIcon, SparklesIcon, WarningIcon } from '../components/Icons'
 
+function BreakdownSection({
+  title,
+  items
+}: {
+  title: string
+  items: BreakdownItem[]
+}): React.JSX.Element | null {
+  if (items.length === 0) return null
+
+  return (
+    <section className="breakdown-section">
+      <h4>{title}</h4>
+      <ul>
+        {items.map((item, index) => (
+          <li key={`${item.term}-${index}`}>
+            <span className="breakdown-term">
+              {item.term}
+              {item.reading?.trim() ? <em>{item.reading}</em> : null}
+            </span>
+            <span className="breakdown-meaning">{item.meaning}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 interface Props {
   segment: CardSegment
-  showNotes: boolean
   generating: boolean
   adding: boolean
   previousText?: string
@@ -17,7 +43,6 @@ interface Props {
 
 export default function SentenceEditor({
   segment,
-  showNotes,
   generating,
   adding,
   previousText,
@@ -30,11 +55,13 @@ export default function SentenceEditor({
   const [suggestion, setSuggestion] = useState<ProofreadResult | null>(null)
   const [proofreadNotice, setProofreadNotice] = useState<string | null>(null)
   const [proofreadError, setProofreadError] = useState<string | null>(null)
+  const [editingBreakdown, setEditingBreakdown] = useState(false)
 
   useEffect(() => {
     setSuggestion(null)
     setProofreadNotice(null)
     setProofreadError(null)
+    setEditingBreakdown(false)
   }, [segment.id])
 
   const runProofread = async (): Promise<void> => {
@@ -265,17 +292,48 @@ export default function SentenceEditor({
             />
           </label>
 
-          {showNotes ? (
-            <label className="field">
-              <span className="field-label">Vocabulary &amp; grammar notes</span>
+          <div className="field">
+            <span className="field-label">
+              Translation tutor breakdown
+              {segment.breakdown ? (
+                <button
+                  type="button"
+                  className="link-button proofread-button"
+                  onClick={() => setEditingBreakdown((previous) => !previous)}
+                >
+                  {editingBreakdown ? 'Done' : 'Edit'}
+                </button>
+              ) : null}
+            </span>
+            {segment.breakdown && !editingBreakdown ? (
+              <div className="breakdown-panel">
+                <BreakdownSection title="Sentence" items={segment.breakdown.chunks} />
+                <BreakdownSection title="Grammar" items={segment.breakdown.grammar} />
+                <BreakdownSection title="Vocabulary" items={segment.breakdown.vocabulary} />
+                {segment.breakdown.nuance ? (
+                  <section className="breakdown-section">
+                    <h4>Nuance</h4>
+                    <p>{segment.breakdown.nuance}</p>
+                  </section>
+                ) : null}
+                {segment.breakdown.translationChoice ? (
+                  <section className="breakdown-section">
+                    <h4>Translation choice</h4>
+                    <p>{segment.breakdown.translationChoice}</p>
+                  </section>
+                ) : null}
+              </div>
+            ) : (
               <textarea
                 value={segment.notes}
-                rows={3}
-                placeholder="Optional explanations, collocations, or grammar notes"
-                onChange={(event) => onUpdate(segment.id, { notes: event.target.value })}
+                rows={7}
+                placeholder="Generate to create a grammar, vocabulary, nuance, and translation-choice breakdown"
+                onChange={(event) =>
+                  onUpdate(segment.id, { notes: event.target.value, breakdown: undefined })
+                }
               />
-            </label>
-          ) : null}
+            )}
+          </div>
         </div>
       </div>
     </div>

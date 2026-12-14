@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { buildSentences } from '@shared/sentence-split'
 import type {
   AddCardResult,
@@ -58,6 +58,7 @@ export default function App(): React.JSX.Element {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [ankiOnline, setAnkiOnline] = useState<boolean | null>(null)
   const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null)
+  const transcriptionRunRef = useRef(0)
 
   useEffect(() => {
     let cancelled = false
@@ -98,10 +99,12 @@ export default function App(): React.JSX.Element {
   }, [settings?.anki.endpoint, refreshAnkiStatus, settings])
 
   const runTranscription = useCallback(async (target: ImportedAudio) => {
+    const runId = ++transcriptionRunRef.current
     setPhase('transcribing')
     setError(null)
     try {
       const result = await window.api.transcribe(target.sessionId)
+      if (transcriptionRunRef.current !== runId) return
       const nextSegments = createSegments(result)
       if (nextSegments.length === 0) {
         setSegments([])
@@ -119,6 +122,7 @@ export default function App(): React.JSX.Element {
       setPhase('review')
       notify(`Transcribed ${nextSegments.length} sentence${nextSegments.length === 1 ? '' : 's'}.`)
     } catch (transcriptionError) {
+      if (transcriptionRunRef.current !== runId) return
       setPhase('ready')
       setError({
         message: errorMessage(transcriptionError),
@@ -172,13 +176,28 @@ export default function App(): React.JSX.Element {
     void runTranscription(audio)
   }, [audio, runTranscription, segments.length])
 
+  const handleGoHome = useCallback(() => {
+    if (segments.length > 0) {
+      const confirmed = window.confirm(
+        'Return to the home screen? The current transcript and edits will be cleared.'
+      )
+      if (!confirmed) return
+    }
+    transcriptionRunRef.current += 1
+    setAudio(null)
+    setSegments([])
+    setSourceTranscript('')
+    setPhase('ready')
+    setError(null)
+    setBulkProgress(null)
+  }, [segments.length])
+
   const updateSegment = useCallback((id: string, patch: Partial<CardSegment>) => {
     setSegments((previous) => previous.map((segment) => (segment.id === id ? { ...segment, ...patch } : segment)))
   }, [])
 
   const generateSegment = useCallback(
     async (target: CardSegment) => {
-      const includeNotes = Boolean(settings?.anki.fields.notes)
       const index = segments.findIndex((segment) => segment.id === target.id)
       const context =
         index >= 0
@@ -191,7 +210,7 @@ export default function App(): React.JSX.Element {
 
       const [readingResult, translationResult] = await Promise.allSettled([
         window.api.generateReading(target.japanese),
-        window.api.translate({ text: target.japanese, includeNotes, context })
+        window.api.translate({ text: target.japanese, includeNotes: false, context })
       ])
 
       const patch: Partial<CardSegment> = {}
@@ -207,8 +226,20 @@ export default function App(): React.JSX.Element {
       if (translationResult.status === 'fulfilled') {
         patch.translation = translationResult.value.translation
         patch.translationSource = target.japanese
-        if (translationResult.value.notes) patch.notes = translationResult.value.notes
         if (translationResult.value.warning) notify(translationResult.value.warning, 'warning')
+
+        try {
+          const breakdown = await window.api.generateBreakdown({
+            text: target.japanese,
+            translation: translationResult.value.translation,
+            context
+          })
+          patch.notes = breakdown.breakdown
+          patch.breakdown = breakdown.sections
+          if (breakdown.warning) notify(breakdown.warning, 'warning')
+        } catch (breakdownError) {
+          notify(`Tutor breakdown: ${errorMessage(breakdownError)}`, 'warning')
+        }
       } else {
         errors.push(`Translation: ${errorMessage(translationResult.reason)}`)
       }
@@ -219,7 +250,7 @@ export default function App(): React.JSX.Element {
         error: errors.length > 0 ? errors.join(' ') : undefined
       })
     },
-    [notify, segments, settings?.anki.fields.notes, updateSegment]
+    [notify, segments, updateSegment]
   )
 
   const generateAll = useCallback(async () => {
@@ -305,6 +336,7 @@ export default function App(): React.JSX.Element {
       <AppHeader
         ankiOnline={ankiOnline}
         onOpenSettings={() => setSettingsOpen(true)}
+        onGoHome={handleGoHome}
         hasAudio={Boolean(audio)}
       />
 
